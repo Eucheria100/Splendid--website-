@@ -91,7 +91,8 @@ const PRODUCTS = [
     category: 'Accessories',
     type: 'Jewellery',
     sizes: ['One size'],
-    color: 'Silver',image: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=900&q=85',
+    color: 'Silver',
+    image: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=900&q=85',
     tag: 'Finishing touch',
     
     desc: 'Silver-tone hoop earrings finished with powder-blue stones.'
@@ -152,7 +153,7 @@ const PRODUCTS = [
     type: 'Jewellery',
     sizes: ['One size'],
     color: 'Blue, red and yellow',
-    image: 'assets/african-beaded-earrings.webp',
+    image: 'assets/african-beaded-earrings.jpg',
     tag: 'Beaded craft',
     desc: 'Colourful statement earrings inspired by African beadwork, with a bold geometric top and flowing bead tassels.'
   },
@@ -184,7 +185,7 @@ function updateCount() {
 function productCard(product) {
   return `
     <article class="product-card">
-      <a href="product.html?id=${encodeURIComponent(product.id)}" class="product-image">
+      <a href="product.html?id=${encodeURIComponent(product.id)}" class="product-image ${product.id === "african-beaded-earrings" ? "product-image--contain" : ""}">
         <img src="${product.image}" alt="${product.name}" loading="lazy">
         <span class="tag">${product.tag}</span>
       </a>
@@ -342,7 +343,7 @@ function renderProduct() {
 
   productSchemaScript.textContent = JSON.stringify(productSchema);
   root.innerHTML = `
-    <div class="product-detail-image">
+    <div class="product-detail-image ${product.id === "african-beaded-earrings" ? "product-detail-image--contain" : ""}">
       <img src="${product.image}" alt="${product.name}">
     </div>
     <div class="product-detail-copy">
