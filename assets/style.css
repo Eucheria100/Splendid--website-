@@ -458,3 +458,6 @@ body .footer-links,body .footer-brand p,body .footer-bottom,body .benefit span{f
  body .product-colour-note{font-size:19px!important}
  body .footer-links,body .footer-brand p,body .footer-bottom{font-size:17px!important}
 }
+
+/* Keep the African beaded earring fully visible without changing other product images. */
+.product-image--contain img,.product-detail-image--contain img{object-fit:contain;background:var(--paper);}
