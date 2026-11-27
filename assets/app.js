@@ -95,6 +95,67 @@ const PRODUCTS = [
     tag: 'Finishing touch',
     
     desc: 'Silver-tone hoop earrings finished with powder-blue stones.'
+  },,
+
+  {
+    id: 'ankara-maxi-dress',
+    name: 'Vibrant Ankara Maxi Dress',
+    price: 55000,
+    category: 'Women',
+    type: 'Clothing',
+    sizes: ['XS', 'S', 'M', 'L', 'XL'],
+    color: 'Multicolour',
+    image: 'https://d13k5xkmdqbhs.cloudfront.net/products/3IWVD8T/VU8ZINKQ-original.jpg',
+    tag: 'African print',
+    desc: 'A flowing maxi dress in bold Ankara cotton, featuring a vivid geometric print and an easy, feminine silhouette. A statement piece for celebrations and everyday expression.'
+  },
+  {
+    id: 'indigo-adire-set',
+    name: 'Indigo Adire Two-Piece Set',
+    price: 85000,
+    category: 'Women',
+    type: 'Clothing',
+    sizes: ['XS', 'S', 'M', 'L', 'XL'],
+    color: 'Indigo and white',
+    image: 'https://www.buydfl.com/cdn/shop/files/rn-image_picker_lib_temp_05f56cd9-cff8-4b26-a7a2-cea30c2f495f.jpg?v=1770659646&width=1445',
+    tag: 'Adire edit',
+    desc: 'A relaxed two-piece outfit inspired by Nigerian Adire resist-dye textiles, with expressive indigo patterns and a comfortable, contemporary silhouette.'
+  },
+  {
+    id: 'heritage-senator-set',
+    name: 'Heritage Senator Set',
+    price: 95000,
+    category: 'Men',
+    type: 'Clothing',
+    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    color: 'Navy blue',
+    image: 'https://i.etsystatic.com/16948460/r/il/803e83/7072759025/il_1080xN.7072759025_oyrb.jpg',
+    tag: 'African menswear',
+    desc: 'A refined senator-style tunic and trouser set with subtle embroidery at the neckline and chest. Designed for a polished traditional look.'
+  },
+  {
+    id: 'aso-oke-clutch',
+    name: 'Royal Aso-Oke Clutch',
+    price: 45000,
+    category: 'Accessories',
+    type: 'Bags',
+    sizes: ['One size'],
+    color: 'Blue',
+    image: 'https://www.adjoaa.com/cdn/shop/files/Mila_Midi_Clutch_-_Blue_Aso_Oke_1_900x.jpg?v=1733850391',
+    tag: 'Aso-oke detail',
+    desc: 'A structured clutch featuring richly textured Aso-Oke fabric and a polished frame. A distinctive finishing touch for occasions and evening looks.'
+  },
+  {
+    id: 'african-beaded-earrings',
+    name: 'African Beaded Tassel Earrings',
+    price: 18000,
+    category: 'Accessories',
+    type: 'Jewellery',
+    sizes: ['One size'],
+    color: 'Blue, red and yellow',
+    image: 'https://earthafricacurio.com/images/stories/virtuemart/product/african-beaded-earrings-long-tassel-blue-yellow-pink-red-black-21.jpg',
+    tag: 'Beaded craft',
+    desc: 'Colourful statement earrings inspired by African beadwork, with a bold geometric top and flowing bead tassels.'
   },
   ];
 
