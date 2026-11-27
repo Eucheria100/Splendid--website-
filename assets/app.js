@@ -140,7 +140,7 @@ const PRODUCTS = [
     type: 'Bags',
     sizes: ['One size'],
     color: 'Blue',
-    image: 'https://www.adjoaa.com/cdn/shop/files/Mila_Midi_Clutch_-_Blue_Aso_Oke_1_900x.jpg?v=1733850391',
+    image: 'https://www.buydfl.com/cdn/shop/files/rn-image_picker_lib_temp_f46f3f5a-e639-4e12-81cd-bfa375cf2254.png?v=1764886017&width=1946',
     tag: 'Aso-oke detail',
     desc: 'A structured clutch featuring richly textured Aso-Oke fabric and a polished frame. A distinctive finishing touch for occasions and evening looks.'
   },
