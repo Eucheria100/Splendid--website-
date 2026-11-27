@@ -152,7 +152,7 @@ const PRODUCTS = [
     type: 'Jewellery',
     sizes: ['One size'],
     color: 'Blue, red and yellow',
-    image: 'https://earthafricacurio.com/images/stories/virtuemart/product/african-beaded-earrings-long-tassel-blue-yellow-pink-red-black-21.jpg',
+    image: 'assets/african-beaded-earrings.webp',
     tag: 'Beaded craft',
     desc: 'Colourful statement earrings inspired by African beadwork, with a bold geometric top and flowing bead tassels.'
   },
