@@ -95,8 +95,7 @@ const PRODUCTS = [
     tag: 'Finishing touch',
     
     desc: 'Silver-tone hoop earrings finished with powder-blue stones.'
-  },,
-
+  },
   {
     id: 'ankara-maxi-dress',
     name: 'Vibrant Ankara Maxi Dress',
