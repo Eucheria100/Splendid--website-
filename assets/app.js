@@ -153,7 +153,7 @@ const PRODUCTS = [
     type: 'Jewellery',
     sizes: ['One size'],
     color: 'Blue, red and yellow',
-    image: 'assets/african-beaded-earrings-clean.jpg',
+    image: 'assets/african-beaded-earrings-clean.webp',
     tag: 'Beaded craft',
     desc: 'Colourful statement earrings inspired by African beadwork, with a bold geometric top and flowing bead tassels.'
   },
