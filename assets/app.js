@@ -164,7 +164,15 @@ const money = n => '₦' + Number(n).toLocaleString('en-NG');
 const WHATSAPP_NUMBER = '2348141174350';
 function getBag() {
   try {
-    return JSON.parse(localStorage.getItem('splendidBag') || '[]');
+    const saved = JSON.parse(localStorage.getItem('splendidBag') || '[]');
+    if (!Array.isArray(saved)) return [];
+    return saved.map(item => {
+      const product = PRODUCTS.find(entry => entry.id === item.id);
+      if (!product) return null;
+      const size = product.sizes.includes(item.size) ? item.size : product.sizes[0];
+      const qty = Math.max(1, Math.min(10, Math.floor(Number(item.qty) || 1)));
+      return { id: product.id, name: product.name, price: product.price, image: product.image, size, qty };
+    }).filter(Boolean);
   } catch (error) {
     return [];
   }
@@ -251,9 +259,7 @@ function addToBag(id, size = 'One size', qty = 1) {
   saveBag(bag);
 
   const note = document.querySelector('[data-added-note]');
-  if (note) {
-    note.textContent = 'Added to your bag. This is a demo bag; checkout is not connected yet.';
-  }
+  if (note) note.textContent = 'Added to your bag. You can review your items and send the full order to Splendid on WhatsApp.';
 }
 
 function renderBag() {
@@ -261,15 +267,11 @@ function renderBag() {
   if (!element) return;
 
   const bag = getBag();
-
   element.innerHTML = bag.length
-    ? `
-      <div class="cart-actions">
-        <button type="button" data-clear-cart class="cart-clear">Remove all items</button>
-      </div>
-      ` + bag.map((item, index) => `
+    ? '<div class="cart-actions"><button type="button" data-clear-cart class="cart-clear">Remove all items</button></div>' +
+      bag.map((item, index) => `
         <div class="cart-item">
-          <img src="${item.image}" alt="${item.name}">
+          <img src="${item.image}" alt="">
           <div>
             <strong>${item.name}</strong>
             <p>Size: ${item.size} · Qty: ${item.qty}</p>
@@ -282,8 +284,30 @@ function renderBag() {
 
   const total = bag.reduce((sum, item) => sum + item.price * item.qty, 0);
   const totalElement = document.querySelector('[data-cart-total]');
-
   if (totalElement) totalElement.textContent = money(total);
+
+  const inner = document.querySelector('.cart-inner');
+  if (inner && !inner.querySelector('[data-cart-checkout]')) {
+    const checkout = document.createElement('form');
+    checkout.className = 'cart-checkout';
+    checkout.setAttribute('data-cart-checkout', '');
+    checkout.innerHTML = `
+      <h3>Delivery details</h3>
+      <p class="cart-note">Send your complete bag to Splendid. Delivery charges are quoted after we confirm your destination; payment instructions will also be confirmed with you.</p>
+      <div class="field"><label for="order-name">Full name</label><input id="order-name" name="customerName" autocomplete="name" required></div>
+      <div class="field"><label for="order-phone">Phone / WhatsApp</label><input id="order-phone" name="customerPhone" type="tel" autocomplete="tel" required></div>
+      <div class="field"><label for="order-address">Delivery address</label><textarea id="order-address" name="deliveryAddress" autocomplete="street-address" required></textarea></div>
+      <div class="field"><label for="order-destination">State (Nigeria) or country (international)</label><input id="order-destination" name="destination" placeholder="e.g. Ikeja, Lagos or Accra, Ghana" required></div>
+      <div class="field"><label for="order-note">Order note (optional)</label><textarea id="order-note" name="orderNote"></textarea></div>
+      <button class="button" type="submit" ${bag.length ? '' : 'disabled'}>Send complete order on WhatsApp ↗</button>
+      <p class="form-note" data-checkout-note aria-live="polite"></p>
+    `;
+    const totalRow = inner.querySelector('.cart-total');
+    if (totalRow) totalRow.insertAdjacentElement('afterend', checkout);
+    else inner.appendChild(checkout);
+  }
+  const submit = inner?.querySelector('[data-cart-checkout] button[type="submit"]');
+  if (submit) submit.disabled = bag.length === 0;
 }
 
 function openCart() {
@@ -374,7 +398,7 @@ function renderProduct() {
 </button>   
       <p data-added-note class="form-note" aria-live="polite"></p>
       <div class="notice">
-        Demo store: payment, delivery, stock and checkout are not connected yet.
+        Orders are confirmed by our team on WhatsApp. Delivery charges depend on your destination and will be quoted before payment. Online payment is not currently available on this website.
       </div>
       <p class="muted" style="font-size:12px">
         Need help with sizing or an order?
@@ -418,7 +442,7 @@ document.addEventListener('click', event => {
     if (product) {
       const size = document.querySelector('[data-size].active')?.dataset.size || 'One size';
       const quantity = Math.max(1, Math.min(10, Number(document.querySelector('[data-qty]')?.value || 1)));
-      const message = `Hello Splendid! I'd like to order:\n${product.name}\nSize: ${size}\nQuantity: ${quantity}\nPrice: ${money(product.price)}\nTotal: ${money(product.price * quantity)}`;
+      const message = `Hello Splendid! I'd like to order:\n${product.name}\nSize: ${size}\nQuantity: ${quantity}\nItem total: ${money(product.price * quantity)}\nPlease confirm availability, delivery charge for my destination, and payment instructions before I pay.`;
       const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
       window.open(url, '_blank');
     }
@@ -459,14 +483,49 @@ document.addEventListener('change', event => {
 });
 
 document.addEventListener('submit', event => {
+  if (event.target.matches('[data-cart-checkout]')) {
+    event.preventDefault();
+    const bag = getBag();
+    if (!bag.length) return;
+    const data = new FormData(event.target);
+    const customerName = String(data.get('customerName') || '').trim();
+    const customerPhone = String(data.get('customerPhone') || '').trim();
+    const deliveryAddress = String(data.get('deliveryAddress') || '').trim();
+    const destination = String(data.get('destination') || '').trim();
+    const orderNote = String(data.get('orderNote') || '').trim();
+    if (!customerName || !customerPhone || !deliveryAddress || !destination) return;
+    const lines = bag.map(item => `• ${item.name} | Size: ${item.size} | Qty: ${item.qty} | ${money(item.price * item.qty)}`);
+    const subtotal = bag.reduce((sum, item) => sum + item.price * item.qty, 0);
+    const message = [
+      'Hello Splendid! I would like to place this order:',
+      '',
+      ...lines,
+      '',
+      `Subtotal: ${money(subtotal)}`,
+      'Delivery: Please quote based on my destination (not yet included).',
+      'Payment: Please confirm available payment instructions.',
+      '',
+      `Name: ${customerName}`,
+      `Phone / WhatsApp: ${customerPhone}`,
+      `Delivery address: ${deliveryAddress}`,
+      `Destination: ${destination}`,
+      orderNote ? `Order note: ${orderNote}` : ''
+    ].filter(Boolean).join('\\n');
+    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+    window.open(url, '_blank', 'noopener');
+    const note = event.target.querySelector('[data-checkout-note]');
+    if (note) note.textContent = 'Your order message has been prepared. Please send it in WhatsApp to complete your request.';
+    return;
+  }
+
   if (event.target.matches('[data-newsletter], [data-contact-form]')) {
     event.preventDefault();
 
     const note = event.target.querySelector('[data-form-note]');
     if (note) {
       note.textContent = event.target.matches('[data-newsletter]')
-        ? 'Thanks! This demo form is not connected to a mailing list yet.'
-        : 'Thank you. This demo form is not connected to an inbox yet. Please use the contact details your business confirms before launch.';
+        ? 'This mailing list is not connected yet. Please contact Splendid on WhatsApp for updates.'
+        : 'This contact form is not connected to an inbox yet. Please contact Splendid on WhatsApp instead.';
     }
 
     event.target.reset();
