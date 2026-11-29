@@ -461,3 +461,14 @@ body .footer-links,body .footer-brand p,body .footer-bottom,body .benefit span{f
 
 /* Keep the African beaded earring fully visible without changing other product images. */
 .product-image--contain img,.product-detail-image--contain img{object-fit:contain;background:var(--paper);}
+
+
+/* WhatsApp order details in the shopping bag */
+.cart-checkout{display:grid;gap:14px;margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+.cart-checkout h3{margin:0;font:600 25px var(--serif)}
+.cart-checkout .field{display:grid;gap:6px}
+.cart-checkout .field label{font-size:16px;font-weight:600}
+.cart-checkout .field input,.cart-checkout .field textarea{width:100%;min-width:0;border:1px solid var(--line);background:var(--white);padding:12px 14px;color:var(--ink);border-radius:2px}
+.cart-checkout .field textarea{min-height:76px;resize:vertical}
+.cart-checkout button:disabled{opacity:.45;cursor:not-allowed}
+.cart-inner{max-height:90vh;overflow-y:auto}
