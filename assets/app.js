@@ -294,11 +294,25 @@ function renderBag() {
     checkout.setAttribute('data-cart-checkout', '');
     checkout.innerHTML = `
       <h3>Delivery details</h3>
-      <p class="cart-note">Send your complete bag to Splendid. Delivery charges are quoted after we confirm your destination; payment instructions will also be confirmed with you.</p>
+      <p class="cart-note">Choose your delivery zone to see the provisional charge. Rates are estimates for parcels up to 2 kg from Surulere, Lagos. Heavier or remote deliveries are confirmed before payment.</p>
       <div class="field"><label for="order-name">Full name</label><input id="order-name" name="customerName" autocomplete="name" required></div>
       <div class="field"><label for="order-phone">Phone / WhatsApp</label><input id="order-phone" name="customerPhone" type="tel" autocomplete="tel" required></div>
-      <div class="field"><label for="order-address">Delivery address</label><textarea id="order-address" name="deliveryAddress" autocomplete="street-address" required></textarea></div>
-      <div class="field"><label for="order-destination">State (Nigeria) or country (international)</label><input id="order-destination" name="destination" placeholder="e.g. Ikeja, Lagos or Accra, Ghana" required></div>
+      <div class="field"><label for="order-address">Full delivery address</label><textarea id="order-address" name="deliveryAddress" autocomplete="street-address" required></textarea></div>
+      <div class="field"><label for="order-destination">Delivery zone</label><select id="order-destination" name="destination" required>
+        <option value="" data-fee="" disabled selected>Select your delivery zone</option>
+        <option value="Lagos — nearby areas" data-fee="3500">Lagos — nearby areas · ₦3,500</option>
+        <option value="Lagos — other Mainland" data-fee="5000">Lagos — other Mainland · ₦5,000</option>
+        <option value="Lagos — Island / cross-city" data-fee="6500">Lagos — Island / cross-city · ₦6,500</option>
+        <option value="Lagos — Ikorodu / Badagry / distant areas" data-fee="8000">Lagos — Ikorodu / Badagry / distant areas · ₦8,000</option>
+        <option value="Ogun State" data-fee="7000">Ogun State · ₦7,000</option>
+        <option value="Other South-West states" data-fee="9000">Other South-West states · ₦9,000</option>
+        <option value="South-East" data-fee="12000">South-East · ₦12,000</option>
+        <option value="South-South" data-fee="13000">South-South · ₦13,000</option>
+        <option value="North-Central" data-fee="12000">North-Central · ₦12,000</option>
+        <option value="North-West" data-fee="15000">North-West · ₦15,000</option>
+        <option value="North-East" data-fee="17000">North-East · ₦17,000</option>
+        <option value="International — quote required" data-fee="quote">International — shipping quote required</option>
+      </select></div>
       <div class="field"><label for="order-note">Order note (optional)</label><textarea id="order-note" name="orderNote"></textarea></div>
       <button class="button" type="submit" ${bag.length ? '' : 'disabled'}>Send complete order on WhatsApp ↗</button>
       <p class="form-note" data-checkout-note aria-live="polite"></p>
@@ -516,22 +530,28 @@ document.addEventListener('submit', event => {
     const deliveryAddress = String(data.get('deliveryAddress') || '').trim();
     const destination = String(data.get('destination') || '').trim();
     const orderNote = String(data.get('orderNote') || '').trim();
-    if (!customerName || !customerPhone || !deliveryAddress || !destination) return;
+    const destinationOption = event.target.querySelector('[name="destination"]')?.selectedOptions?.[0];
+    const feeValue = destinationOption?.dataset.fee || '';
+    if (!customerName || !customerPhone || !deliveryAddress || !destination || !feeValue) return;
     const lines = bag.map(item => `• ${item.name} | Size: ${item.size} | Qty: ${item.qty} | ${money(item.price * item.qty)}`);
     const subtotal = bag.reduce((sum, item) => sum + item.price * item.qty, 0);
+    const international = feeValue === 'quote';
+    const deliveryFee = international ? null : Number(feeValue);
+    const orderTotal = international ? null : subtotal + deliveryFee;
     const message = [
       'Hello Splendid! I would like to place this order:',
       '',
       ...lines,
       '',
       `Subtotal: ${money(subtotal)}`,
-      'Delivery: Please quote based on my destination (not yet included).',
-      'Payment: Please confirm available payment instructions.',
+      international ? 'Delivery: International shipping quote required before payment.' : `Estimated delivery: ${money(deliveryFee)} (provisional rate, up to 2 kg)`,
+      international ? 'Order total: To be confirmed after shipping quote.' : `Estimated total including delivery: ${money(orderTotal)}`,
+      'Payment: Please confirm payment instructions. Card payment is not yet active.',
       '',
       `Name: ${customerName}`,
       `Phone / WhatsApp: ${customerPhone}`,
       `Delivery address: ${deliveryAddress}`,
-      `Destination: ${destination}`,
+      `Delivery zone: ${destination}`,
       orderNote ? `Order note: ${orderNote}` : ''
     ].filter(Boolean).join('\\n');
     const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
