@@ -329,12 +329,34 @@ function renderProduct() {
   document.title = `${product.name} | Splendid`;
 
   const descriptionMeta = document.querySelector('meta[name="description"]');
-  if (descriptionMeta) {
-    descriptionMeta.setAttribute(
-      'content',
-      `${product.name}. ${product.desc} Explore Splendid's contemporary fashion, inspired by African expression and everyday style.`
-    );
+  const productDescription = product.name + '. ' + product.desc + " Explore Splendid's contemporary fashion, inspired by African expression and everyday style.";
+  if (descriptionMeta) descriptionMeta.setAttribute('content', productDescription);
+
+  const productUrl = 'https://eucheria100.github.io/Splendid--website-/product.html?id=' + encodeURIComponent(product.id);
+  let canonicalLink = document.querySelector('link[rel="canonical"]');
+  if (!canonicalLink) {
+    canonicalLink = document.createElement('link');
+    canonicalLink.rel = 'canonical';
+    document.head.appendChild(canonicalLink);
   }
+  canonicalLink.href = productUrl;
+  const updateMeta = (selector, attribute, value) => {
+    let element = document.querySelector(selector);
+    if (!element) {
+      element = document.createElement('meta');
+      const property = selector.match(/property="([^"]+)"/);
+      const name = selector.match(/name="([^"]+)"/);
+      if (property) element.setAttribute('property', property[1]);
+      else if (name) element.setAttribute('name', name[1]);
+      document.head.appendChild(element);
+    }
+    element.setAttribute(attribute, value);
+  };
+  updateMeta('meta[property="og:title"]', 'content', product.name + ' | Splendid');
+  updateMeta('meta[property="og:description"]', 'content', productDescription);
+  updateMeta('meta[property="og:url"]', 'content', productUrl);
+  updateMeta('meta[property="og:image"]', 'content', product.image);
+  updateMeta('meta[name="twitter:image"]', 'content', product.image);
   
   const productSchema = {
     "@context": "https://schema.org",
