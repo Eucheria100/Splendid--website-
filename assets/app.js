@@ -167,6 +167,7 @@ function getBag() {
     const saved = JSON.parse(localStorage.getItem('splendidBag') || '[]');
     if (!Array.isArray(saved)) return [];
     return saved.map(item => {
+      if (!item || typeof item !== 'object') return null;
       const product = PRODUCTS.find(entry => entry.id === item.id);
       if (!product) return null;
       const size = product.sizes.includes(item.size) ? item.size : product.sizes[0];
