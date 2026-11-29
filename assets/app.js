@@ -519,16 +519,33 @@ document.addEventListener('submit', event => {
     return;
   }
 
-  if (event.target.matches('[data-newsletter], [data-contact-form]')) {
+  if (event.target.matches('[data-contact-form]')) {
     event.preventDefault();
-
+    const data = new FormData(event.target);
+    const name = String(data.get('name') || '').trim();
+    const email = String(data.get('email') || '').trim();
+    const topic = String(data.get('topic') || '').trim();
+    const messageText = String(data.get('message') || '').trim();
+    if (!name || !email || !messageText) return;
+    const message = [
+      'Hello Splendid, I have an enquiry.',
+      '',
+      `Name: ${name}`,
+      `Email: ${email}`,
+      `Topic: ${topic}`,
+      '',
+      messageText
+    ].join('\\n');
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
     const note = event.target.querySelector('[data-form-note]');
-    if (note) {
-      note.textContent = event.target.matches('[data-newsletter]')
-        ? 'This mailing list is not connected yet. Please contact Splendid on WhatsApp for updates.'
-        : 'This contact form is not connected to an inbox yet. Please contact Splendid on WhatsApp instead.';
-    }
+    if (note) note.textContent = 'Your message is ready in WhatsApp. Send it there to contact Splendid.';
+    return;
+  }
 
+  if (event.target.matches('[data-newsletter]')) {
+    event.preventDefault();
+    const note = event.target.querySelector('[data-form-note]');
+    if (note) note.textContent = 'The mailing list is not active yet. Please contact Splendid on WhatsApp for updates.';
     event.target.reset();
   }
 });
